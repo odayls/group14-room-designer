@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="UTF-8">
+        <meta name = "viewport" content="width=device-width, initial-scale = 1.0">
+        <title>Room Designer</title>
+        <link rel="stylesheet" href="style.css">
+
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+                    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <!--- the top bar-->
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">                    
+                </span>
+                <div>
+                    <h1>Room Graphics Project</h1>
+                    <p>Room 1</p>
+                </div>
+            </div>
+            
+            <div class="topbar-actions">
+                <button id="reset-view" class="btn btn-ghost">Reset View</button>
+                <button id="export-png" class="btn btn-primary">Export Image</button>
+            </div>            
+        </header>
+
+        <div class="workspace">
+            <!--3d stage-->
+            <main class="stage">
+                <div id="scene-container"></div>
+                
+                <!--toolbar when item selected-->
+                <div id="item-toolbar" class="toolbar hidden">
+                    <div class="tb-group tb-title">
+                        <span class="tb-label">Selected</span>
+                        <strong id="selected-name">None</strong>
+                    </div>
+
+                    <div class="tb-group">
+                        <span class="tb-label">Move</span>
+                        <div class="dpad">
+                            <button id="move-forward" class="tb-btn dpad-up" title="Move Back">↑</button>
+                            <button id="move-left" class="tb-btn dpad-left" title="Move Left">←</button>
+                            <button id="move-back" class="tb-btn dpad-down" title="Move Forward">↓</button>
+                            <button id="move-right" class="tb-btn dpad-right" title="Move Right">→</button>
+                        </div>
+                    </div>
+
+                    <div class="tb-group">
+                        <span class="tb-label">Rotate</span>
+                        <div class="tb-row">
+                            <button id="rotate-left" class="tb-btn" title="Rotate Left (E)">↺</button>
+                            <button id="rotate-right" class="tb-btn" title="Rotate Right (R)">↻</button>
+                        </div>
+                    </div>
+                    <div class="tb-group tb-size">
+                        <label class="tb-label" for="scale-slider">
+                            Size <span id="scale-value">100%</span>
+                        </label>
+                        <div class="tb-row">
+                            <input type="range" id="scale-slider" min="50" max="150" step="10" value="100">
+                            <button id="reset-scale" class="tb-btn tb-text">Reset</button>
+                        </div>
+                    </div>
+                    <div class="tb-group tb-actions">
+                        <button id="delete-furniture" class="tb-btn tb-text danger">Delete</button>
+                        <button id="deselect-btn" class="tb-btn tb-text">Done</button>
+                    </div>
+                </div>
+
+            </main>
+
+            <!--the panel on the right-->
+            <aside class="panel">
+                <nav class="tabs">
+                    <button class="tab active" data-tab="furniture">Furniture</button>
+                    <button class="tab" data-tab="room">Room</button>
+                </nav>
+                <section id="tab-furniture" class="tab-panel">
+                    <div class="search-wrap">
+                        <input id="catalog-search" type="search" placeholder="Search furniture..." autocomplete="off">
+
+                    </div>
+                    <div id="category-chips" class="chips"></div>
+                    <div id="catalog-grid" class="grid"></div>
+                    <p id="catalog-empty" class="empty hidden">No furniture matches</p>
+                </section>
+
+            <!--room settings-->    
+            <section id="tab-room" class="tab-panel hidden">
+                <h2 class="section-title">Dimensions</h2>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="room-width">Width</label>
+                        <input type="number" id="room-width" min="4" max="20" value="10">
+                    </div>
+                    <div class="field">
+                        <label for="room-length">Length</label>
+                        <input type="number" id="room-length" min="4" max="20" value="10">
+                    </div>
+                    <div class="field">
+                        <label for="room-height">Height</label>
+                        <input type="number" id="room-height" min="3" max="10" value="5">
+                    </div>
+                </div>
+                <button id="apply-room" class="btn btn-primary btn-block">Apply dimensions</button> 
+                <h2 class="section-title">Walls</h2>
+                <div class="field">
+                    <label for="wall-color">Wall color</label>
+                    <input type="color" id="wall-color" value="#f2eee8">
+                </div>
+                <div class="field">
+                    <label for="wallpaper-select">Wallpaper</label>
+                    <select id="wallpaper-select">
+                        <option value="none">Solid color</option>
+                        <option value="tile">Tile</option>
+                        <option value="spotted">Spotted</option>
+                    </select>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
