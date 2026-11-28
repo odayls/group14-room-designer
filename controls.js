@@ -1,7 +1,7 @@
 // buttons sliders and key are set to work here
 
 import { scene, camera, renderer, controls, startCameraPosition, startCameraTarget } from './scene.js';
-import { setWallColor, setWallpaper } from './room.js';
+import { setWallColor, setWallpaper , setFloorTexture} from './room.js';
 import {
     moveFurniture,
     rotateFurniture,
@@ -9,7 +9,9 @@ import {
     deleteFurniture
 } from './furniture.js';
 import { getSelected, deselectFurniture, updateSelectionBox } from './selection.js';
-import { updateRoomDimensions } from './roomResize.js';
+import { updateRoomDimensions } from './roomresize.js';
+import { saveRoom, loadRoom } from './saveLoad.js';
+
 
 // helper to look up a button
 const $ = (id) => document.getElementById(id);
@@ -127,6 +129,10 @@ document.addEventListener("keydown", (event)=>{
         setWallpaper(event.target.value, $("wall-color").value);
     });
 
+    $("floor-select").addEventListener("change", (event) => {
+        setFloorTexture(event.target.value);
+    });
+
     $("reset-view").addEventListener("click", () =>{
         camera.position.copy(startCameraPosition);
         controls.target.copy(startCameraTarget);
@@ -141,6 +147,7 @@ document.addEventListener("keydown", (event)=>{
         link.click();
     });
 
+    // save and load 
+    $("save-room").addEventListener("click", saveRoom);
+    $("load-room").addEventListener("click", loadRoom);
 }
-    
- 

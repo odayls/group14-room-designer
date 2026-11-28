@@ -13,7 +13,7 @@ import {getSelected, updateSelectionBox, deselectFurniture} from './selection.js
 export const furnitureObjects = [];
 
 // ADD
-export function addFurnitureModel(item){
+export function addFurnitureModel(item, savedTransform = null){
     loader.load(
         item.file,
         (gltf) => {
@@ -65,12 +65,17 @@ export function addFurnitureModel(item){
             furniture.userData.item = item;
             // furniture.userData.type = type;
 
-            // find avail pos w collision detection
-            const foundPosition = findAvailPos(furniture);
-
-            if(!foundPosition){
-                alert("There is not space for your selected item.");
-                return;
+            // restore saved transformation or find avail pos w collision detection
+            if (savedTransform){
+                furniture.position.fromArray(savedTransform.position);
+                furniture.rotation.fromArray(savedTransform.rotation);
+                furniture.scale.fromArray(savedTransform.scale);
+            } else {
+                const foundPosition = findAvailPos(furniture);
+                if (!foundPosition) {
+                    alert("There is not space for your selected item.");
+                    return;
+                }
             }
 
             scene.add(furniture);
@@ -311,4 +316,26 @@ export function deleteFurniture(){
             }
         }
     });
+}
+
+// clear all furniture currently in the room
+export function clearFurniture() {
+    deselectFurniture();
+    // remove every furniture object from the scene
+    for (const furniture of furnitureObjects) {
+        scene.remove(furniture);
+        // dispose of model resources
+        furniture.traverse((object) => {
+            if (object.isMesh) {
+                object.geometry.dispose();
+                if (Array.isArray(object.material)) {
+                    object.material.forEach(m => m.dispose());
+                } else {
+                    object.material.dispose();
+                }
+            }
+        });
+    }
+    // empty furniture list
+    furnitureObjects.length = 0;
 }

@@ -15,7 +15,7 @@ export const camera = new THREE.PerspectiveCamera(
 camera.position.set(8, 7, 10);
 
 // renderer
-export const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+export const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setSize(container.clientWidth, container.clientHeight);
