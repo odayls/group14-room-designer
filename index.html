@@ -43,6 +43,10 @@
                     <div class="tb-group tb-title">
                         <span class="tb-label">Selected</span>
                         <strong id="selected-name">None</strong>
+
+                        <span class="tb-label">
+                            Position: <span id="position-value">0.00, 0.00</span>
+                        </span>
                     </div>
 
                     <div class="tb-group">
@@ -56,7 +60,9 @@
                     </div>
 
                     <div class="tb-group">
-                        <span class="tb-label">Rotate</span>
+                        <span class="tb-label">
+                         Rotate <span id="rotation-value">0°</span>
+                        </span>
                         <div class="tb-row">
                             <button id="rotate-left" class="tb-btn" title="Rotate Left (E)">↺</button>
                             <button id="rotate-right" class="tb-btn" title="Rotate Right (R)">↻</button>
@@ -74,6 +80,13 @@
                     <div class="tb-group tb-actions">
                         <button id="delete-furniture" class="tb-btn tb-text danger">Delete</button>
                         <button id="deselect-btn" class="tb-btn tb-text">Done</button>
+                    </div>
+                    <!-- Keyboard shortcut guide -->
+                    <div class="tb-shortcuts">
+                        <span>Drag to move</span>
+                        <span><kbd>E</kbd> / <kbd>R</kbd> Rotate</span>
+                        <span><kbd>Esc</kbd> Deselect</span>
+                        <span><kbd>Delete</kbd> Remove</span>
                     </div>
                 </div>
 

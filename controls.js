@@ -53,14 +53,26 @@ document.addEventListener("keydown", (event)=>{
     ){return;}
 
     if(event.repeat) return;
-    switch(event.key.toLowerCase()){
-        case "r":
-            rotateFurniture("right");
-            break;
-        case "e":
-            rotateFurniture("left");
-            break;
-    }
+switch(event.key.toLowerCase()){
+    case "r":
+        rotateFurniture("right");
+        break;
+
+    case "e":
+        rotateFurniture("left");
+        break;
+
+    case "escape":
+        event.preventDefault();
+        deselectFurniture();
+        break;
+
+    case "delete":
+    case "backspace":
+        event.preventDefault();
+        deleteFurniture();
+        break;
+}
 });
 
 // SCALE
