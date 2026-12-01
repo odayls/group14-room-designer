@@ -25,29 +25,92 @@ export function getSelected(){
 // keep outline on furniture
 export function updateSelectionBox(){
     if(!selectionBox || !selectedFurniture) return;
+
+    // Keep the selection outline aligned with the furniture
     selectionBox.position.copy(selectedFurniture.position);
     selectionBox.rotation.copy(selectedFurniture.rotation);
+    selectionBox.scale.copy(selectedFurniture.scale);
 
-    selectionBox.scale.copy(selectedFurniture.scale)
+    // Convert rotation from radians to degrees
+    const degrees = THREE.MathUtils.radToDeg(
+        selectedFurniture.rotation.y
+    );
+
+    const rotation = Math.round(
+        ((degrees % 360) + 360) % 360
+    ) % 360;
+
+    // Update rotation display
+    document.getElementById("rotation-value").textContent =
+        rotation + "°";
+
+    // Update furniture position display
+    const x = selectedFurniture.position.x.toFixed(2);
+    const z = selectedFurniture.position.z.toFixed(2);
+
+    document.getElementById("position-value").textContent =
+        `X: ${x}, Z: ${z}`;
 }
 
 export function selectFurniture(furniture){
     deselectFurniture();
     selectedFurniture = furniture;
 
-    // build outline
-    const localBox = furniture.userData.localBox;
-    const size = localBox.getSize(new THREE.Vector3());
-    const center = localBox.getCenter(new THREE.Vector3());
-    const outlineGeometry = new THREE.EdgesGeometry(
-        new THREE.BoxGeometry(size.x, size.y, size.z)
-    );
-    outlineGeometry.translate(center.x, center.y, center.z);
+    // Calculate selection bounds from actual furniture geometry
+furniture.updateWorldMatrix(true, true);
+
+const localBox = new THREE.Box3();
+
+const inverseMatrix = furniture.matrixWorld.clone().invert();
+
+furniture.traverse((child) => {
+    if (child.isMesh && child.geometry) {
+        child.geometry.computeBoundingBox();
+
+        const meshBox = child.geometry.boundingBox.clone();
+
+        const relativeMatrix = new THREE.Matrix4()
+            .multiplyMatrices(inverseMatrix, child.matrixWorld);
+
+        meshBox.applyMatrix4(relativeMatrix);
+        localBox.union(meshBox);
+    }
+});
+
+// Use original bounds if no mesh geometry was found
+if (localBox.isEmpty()) {
+    localBox.copy(furniture.userData.localBox);
+}
+
+// Add a small amount of padding around the furniture
+localBox.expandByScalar(0.01);
+
+const size = localBox.getSize(new THREE.Vector3());
+const center = localBox.getCenter(new THREE.Vector3());
+
+const boxGeometry = new THREE.BoxGeometry(
+    size.x,
+    size.y,
+    size.z
+);
+
+const outlineGeometry = new THREE.EdgesGeometry(boxGeometry);
+
+boxGeometry.dispose();
+
+outlineGeometry.translate(center.x, center.y, center.z);
  
     selectionBox = new THREE.LineSegments(
-        outlineGeometry,
-        new THREE.LineBasicMaterial({color: 0xffff00})
-    );
+    outlineGeometry,
+    new THREE.LineBasicMaterial({
+        color: 0xb58aff,
+        transparent: true,
+        opacity: 1,
+        depthTest: true
+    })
+);
+
+selectionBox.renderOrder = 999;
     selectionBox.raycast = () => {}; // outline should not be clickable
  
     scene.add(selectionBox);

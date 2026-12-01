@@ -296,7 +296,87 @@ button, input, select {
     margin-left: 4px;
     color: var(--lav-900);
 }
- 
+
+/* ---------- Enhanced Selection HUD ---------- */
+
+.toolbar {
+    width: max-content;
+    max-width: calc(100% - 24px);
+    box-sizing: border-box;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid var(--lav-200);
+    border-radius: 16px;
+}
+
+.tb-title {
+    min-width: 125px;
+    padding-right: 10px;
+    border-right: 1px solid var(--lav-200);
+}
+
+.tb-title strong {
+    font-size: 14px;
+}
+
+.tb-label {
+    font-size: 10px;
+}
+
+#position-value {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--lav-900);
+    font-variant-numeric: tabular-nums;
+}
+
+#rotation-value {
+    margin-left: 4px;
+    color: var(--lav-900);
+    font-weight: 700;
+}
+
+.tb-btn {
+    min-width: 30px;
+    height: 30px;
+    transition: background .15s, transform .15s;
+}
+
+.tb-btn:hover {
+    transform: translateY(-2px);
+}
+
+.tb-btn:active {
+    transform: scale(.95);
+}
+
+.tb-text {
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+.dpad {
+    grid-template-columns: repeat(3, 30px);
+    grid-template-rows: repeat(2, 30px);
+    gap: 3px;
+}
+
+.tb-size #scale-slider {
+    width: 90px;
+}
+
+.tb-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.tb-btn:focus-visible {
+    outline: 2px solid var(--lav-600);
+    outline-offset: 2px;
+}
+
 /* ---------- right ---------- */
  
 .panel {
@@ -572,4 +652,31 @@ button, input, select {
         gap: 8px 12px;
         padding: 10px 12px;
     }
+}
+
+/* ---------- Keyboard Shortcut Guide ---------- */
+
+.tb-shortcuts {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-top: 8px;
+    border-top: 1px solid var(--lav-200);
+    font-size: 11px;
+    color: var(--lav-600);
+}
+
+.tb-shortcuts kbd {
+    display: inline-block;
+    padding: 2px 5px;
+    background: var(--lav-100);
+    border: 1px solid var(--lav-200);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--lav-900);
 }
