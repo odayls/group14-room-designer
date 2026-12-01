@@ -1,7 +1,8 @@
 // buttons sliders and key are set to work here
 
 import { scene, camera, renderer, controls, startCameraPosition, startCameraTarget } from './scene.js';
-import { setWallColor, setWallpaper } from './room.js';
+import { setWallColor, setWallpaper, setFloor } from './room.js';
+import { toggleWalk, exitWalk } from './walk.js';
 import {
     moveFurniture,
     rotateFurniture,
@@ -9,7 +10,8 @@ import {
     deleteFurniture
 } from './furniture.js';
 import { getSelected, deselectFurniture, updateSelectionBox } from './selection.js';
-import { updateRoomDimensions } from './roomResize.js';
+import { updateRoomDimensions } from './roomresize.js';
+import { saveRoom, loadRoom } from './saveLoad.js';
 
 // helper to look up a button
 const $ = (id) => document.getElementById(id);
@@ -139,11 +141,22 @@ switch(event.key.toLowerCase()){
         setWallpaper(event.target.value, $("wall-color").value);
     });
 
+    $("floor-select").addEventListener("change", (event) => {
+        setFloor(event.target.value);
+    });
+
+    $("walk-toggle").addEventListener("click", toggleWalk);
+
     $("reset-view").addEventListener("click", () =>{
+        exitWalk(); // does nothing if not walking
         camera.position.copy(startCameraPosition);
         controls.target.copy(startCameraTarget);
         controls.update();
     });
+
+    // save and load room
+    $("save-room").addEventListener("click", saveRoom);
+    $("load-room").addEventListener("click", loadRoom);
 
     $("export-png").addEventListener("click", () =>{
         renderer.render(scene, camera);
