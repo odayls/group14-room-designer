@@ -5,12 +5,59 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { scene } from './scene.js';
-import { room } from './room.js';
+import { room, roomBounds, WALL_HALF } from './room.js';
 const loader = new GLTFLoader();
 import {getSelected, updateSelectionBox, deselectFurniture} from './selection.js';
 
 // every piece of furniture currently in the room
 export const furnitureObjects = [];
+
+// Some model files store their parts at an angle inside the file
+// (e.g. the bed). Three.js then measures a box around the angled
+// parts, which is much bigger than the furniture. This bakes every
+// part's position/rotation/scale into its shape and resets the
+// transforms, so every bounding box after this fits tightly.
+function flattenModel(model){
+    model.updateMatrixWorld(true);
+
+    const meshes = [];
+    model.traverse((object) => {
+        if (object.isMesh) meshes.push(object);
+    });
+
+    for (const mesh of meshes) {
+        // clone so meshes that share a shape don't get baked twice
+        const geometry = mesh.geometry.clone();
+        geometry.applyMatrix4(mesh.matrixWorld);
+        // a mirrored transform turns faces inside out -> flip them back
+        if (mesh.matrixWorld.determinant() < 0) flipFaces(geometry);
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        mesh.geometry = geometry;
+    }
+
+    model.traverse((object) => {
+        object.position.set(0, 0, 0);
+        object.quaternion.identity();
+        object.scale.set(1, 1, 1);
+    });
+    model.updateMatrixWorld(true);
+}
+
+// reverse the corner order of every triangle
+function flipFaces(geometry){
+    if (!geometry.index) {
+        const count = geometry.attributes.position.count;
+        geometry.setIndex([...Array(count).keys()]);
+    }
+    const index = geometry.index.array;
+    for (let i = 0; i < index.length; i += 3) {
+        const temp = index[i + 1];
+        index[i + 1] = index[i + 2];
+        index[i + 2] = temp;
+    }
+    geometry.index.needsUpdate = true;
+}
 
 // ADD
 export function addFurnitureModel(item){
@@ -28,6 +75,16 @@ export function addFurnitureModel(item){
                     object.receiveShadow = true;
                 }
             });
+
+            // straighten models that were made crooked in their file
+            // (rotationY in catalog.js, degrees) before measuring them
+            if (item.rotationY) {
+                model.rotation.y = THREE.MathUtils.degToRad(item.rotationY);
+            }
+
+            // bake all inner rotations/scales into the shapes so the
+            // bounding box fits the real furniture (fixes oversized boxes)
+            flattenModel(model);
 
             //calc of bound box
             const box = new THREE.Box3().setFromObject(model);
@@ -94,10 +151,7 @@ export function wallBoundaries(furniture){
     const box = new THREE.Box3().setFromObject(furniture);
 
     // the boundaries
-    const minX = -room.width / 2;
-    const maxX = room.width / 2;
-    const minZ = -room.length / 2;
-    const maxZ = room.length / 2;
+    const { minX, maxX, minZ, maxZ } = roomBounds();
 
     // left wall check
     if(box.min.x <minX){
@@ -150,6 +204,7 @@ export function checkCollision(furniture){
 // looks for a free spot to place furniture. if false = no room.
 function findAvailPos(furniture){
     const step = 0.5;
+    const bounds = roomBounds();
     // find diff positions
     for(let x = -room.width / 2;
         x <= room.width / 2;
@@ -163,10 +218,10 @@ function findAvailPos(furniture){
 
             //check if furniture in room
             const insideRoom = 
-            box.min.x >= -room.width / 2 &&
-            box.max.x <= room.width / 2 &&
-            box.min.z >= -room.length / 2 &&
-            box.max.z <= room.length / 2;
+            box.min.x >= bounds.minX &&
+            box.max.x <= bounds.maxX &&
+            box.min.z >= bounds.minZ &&
+            box.max.z <= bounds.maxZ;
 
             if(insideRoom && !checkCollision(furniture)){
                 return true;
@@ -268,8 +323,8 @@ export function scaleFurniture(value){
 
     // reject if furniture is larger than the room
     if (
-        box.max.x - box.min.x > room.width ||
-        box.max.z - box.min.z > room.length
+        box.max.x - box.min.x > room.width - WALL_HALF ||
+        box.max.z - box.min.z > room.length - WALL_HALF
     ) {
         furniture.scale.setScalar(previousScale);
         updateSelectionBox();

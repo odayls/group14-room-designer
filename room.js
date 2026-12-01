@@ -11,6 +11,21 @@ export const room = {
     height: 5 // will be y axis
 };
 
+// walls are 0.2 thick and centered on the room edge, so their
+// inside face is half that (0.1) into the room
+export const WALL_HALF = 0.1;
+
+// where furniture is allowed to go. back (-z) and left (-x) have
+// walls so they stop at the wall's inside face. front/right are open.
+export function roomBounds(){
+    return {
+        minX: -room.width / 2 + WALL_HALF,
+        maxX: room.width / 2,
+        minZ: -room.length / 2 + WALL_HALF,
+        maxZ: room.length / 2
+    };
+}
+
 // FLOOR
 const textureLoader = new THREE.TextureLoader();
 const woodTexture = textureLoader.load(

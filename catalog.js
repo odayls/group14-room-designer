@@ -7,10 +7,11 @@
 // width =  size of longest side x/z NOT Y bcos it floats
 // dims = size of text on card
 // yOffset = if origin is off, manage it here (floating furniture)
+// rotationY = (optional) degrees to turn a model that comes in crooked
 // layer = future purpose -> rug, wall, surface currently floor for items.
 // thumb =  the img path for the models (thumbnail) (optional auto loads anyways)
 
-export const CATEGORIES = ["All", "Beds", "Seating", "Desks"];
+export const CATEGORIES = ["All", "Beds", "Seating", "Desks", "Storage", "Tables", "Decor", "Vanity"];
  
 export const CATALOG = [
     {
@@ -18,9 +19,9 @@ export const CATALOG = [
         name: "Classic Bed",
         category: "Beds",
         file: "./models/bed/bed.glb",
-        width: 3,
+        width: 2.4,
         dims: "160 x 200 cm",
-        yOffset: -1,
+        yOffset: 0,
         layer: "floor"
     },
     {
@@ -51,6 +52,77 @@ export const CATALOG = [
         width: 2,
         dims: "140 x 70 cm",
         yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "desk-wood",
+        name: "Wooden Desk",
+        category: "Desks",
+        file: "./models/desk/desk_wood.glb",
+        width: 1.8,
+        dims: "120 x 60 cm",
+        yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "storage-nightstand",
+        name: "Night Stand",
+        category: "Storage",
+        file: "./models/storage/nightstand.glb",
+        width: 0.75,
+        dims: "50 x 40 cm",
+        yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "storage-closet",
+        name: "Closet",
+        category: "Storage",
+        file: "./models/storage/closet.glb",
+        width: 1.8,
+        dims: "120 x 60 cm",
+        yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "storage-shelf",
+        name: "Shelf",
+        category: "Storage",
+        file: "./models/storage/shelf.glb",
+        width: 1.2,
+        dims: "80 x 30 cm",
+        yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "table-coffee",
+        name: "Coffee Table",
+        category: "Tables",
+        file: "./models/table/coffee_table.glb",
+        width: 1.5,
+        dims: "100 x 60 cm",
+        yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "decor-mirror",
+        name: "Wall Mirror",
+        category: "Decor",
+        file: "./models/decor/mirror.glb",
+        width: 0.8,
+        dims: "60 x 5 cm",
+        yOffset: 0,
+        layer: "floor" // change to "wall" once wall placement exists
+    },
+    {
+        id: "bathroom-sink-mirrors",
+        name: "Sink + Mirrors",
+        category: "Vanity",
+        file: "./models/bathroom/sink_mirrors.glb",
+        width: 1.5,
+        dims: "100 x 50 cm",
+        yOffset: 0,
+        rotationY: -18.75, // model file is built turned, this straightens it
         layer: "floor"
     }
 ];
