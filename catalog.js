@@ -8,7 +8,9 @@
 // dims = size of text on card
 // yOffset = if origin is off, manage it here (floating furniture)
 // rotationY = (optional) degrees to turn a model that comes in crooked
-// layer = future purpose -> rug, wall, surface currently floor for items.
+// layer = "floor" for normal furniture, "wall" to hang it on a wall
+//         (future: rug, surface)
+// wallHeight = (wall items only) height of the item's center, default 2
 // thumb =  the img path for the models (thumbnail) (optional auto loads anyways)
 
 export const CATEGORIES = ["All", "Beds", "Seating", "Desks", "Storage", "Tables", "Decor", "Vanity"];
@@ -110,9 +112,10 @@ export const CATALOG = [
         category: "Decor",
         file: "./models/decor/mirror.glb",
         width: 0.8,
-        dims: "60 x 5 cm",
+        dims: "55 x 70 cm",
         yOffset: 0,
-        layer: "floor" // change to "wall" once wall placement exists
+        layer: "wall",
+        wallHeight: 2.3 // height of its center (about 1.6 m)
     },
     {
         id: "bathroom-sink-mirrors",

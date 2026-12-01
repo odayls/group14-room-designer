@@ -372,6 +372,13 @@ button, input, select {
     align-items: center;
 }
 
+/* e.g. rotate buttons for wall items */
+.tb-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+}
+
 .tb-btn:focus-visible {
     outline: 2px solid var(--lav-600);
     outline-offset: 2px;

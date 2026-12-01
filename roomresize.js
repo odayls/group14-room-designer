@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { room, updateRoomGeometry, roomBounds } from './room.js';
-import { furnitureObjects, wallBoundaries, checkCollision } from './furniture.js';
+import { furnitureObjects, wallBoundaries, checkCollision, isWallItem, reattachToWall } from './furniture.js';
 import { updateSelectionBox } from './selection.js';
 
 // CUSTOM ROOM SIZING
@@ -29,7 +29,12 @@ export function updateRoomDimensions(newWidth, newLength, newHeight){
 
     for (const furniture of furnitureObjects) {
 
-        wallBoundaries(furniture);
+        // wall items follow their wall, floor items get pushed inside
+        if (isWallItem(furniture)) {
+            reattachToWall(furniture);
+        } else {
+            wallBoundaries(furniture);
+        }
 
         const box = new THREE.Box3().setFromObject(furniture);
         const bounds = roomBounds();
@@ -66,6 +71,7 @@ export function updateRoomDimensions(newWidth, newLength, newHeight){
 
         furnitureObjects.forEach((furniture, index) => {
             furniture.position.copy(oldPositions[index]);
+            furniture.updateWorldMatrix(true, true);
         });
 
         updateSelectionBox();

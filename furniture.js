@@ -12,6 +12,13 @@ import {getSelected, updateSelectionBox, deselectFurniture} from './selection.js
 // every piece of furniture currently in the room
 export const furnitureObjects = [];
 
+// wall items (mirrors, windows...) have layer: "wall" in catalog.js.
+// accepts a catalog item or a furniture group.
+export function isWallItem(thing){
+    const item = thing?.userData ? thing.userData.item : thing;
+    return item?.layer === "wall";
+}
+
 // Some model files store their parts at an angle inside the file
 // (e.g. the bed). Three.js then measures a box around the angled
 // parts, which is much bigger than the furniture. This bakes every
@@ -86,6 +93,17 @@ export function addFurnitureModel(item){
             // bounding box fits the real furniture (fixes oversized boxes)
             flattenModel(model);
 
+            // wall items: make sure the thin side is front-to-back (z)
+            // so they lie flat against the wall
+            if (isWallItem(item)) {
+                const flatSize = new THREE.Box3()
+                    .setFromObject(model).getSize(new THREE.Vector3());
+                if (flatSize.x < flatSize.z) {
+                    model.rotation.y = Math.PI / 2;
+                    flattenModel(model);
+                }
+            }
+
             //calc of bound box
             const box = new THREE.Box3().setFromObject(model);
             const size = box.getSize(new THREE.Vector3());
@@ -123,7 +141,9 @@ export function addFurnitureModel(item){
             // furniture.userData.type = type;
 
             // find avail pos w collision detection
-            const foundPosition = findAvailPos(furniture);
+            const foundPosition = isWallItem(item)
+                ? findWallPos(furniture)
+                : findAvailPos(furniture);
 
             if(!foundPosition){
                 alert("There is not space for your selected item.");
@@ -181,9 +201,13 @@ export function checkCollision(furniture){
     if (!furniture) return false;
     furniture.updateWorldMatrix(true, true);
     const currentBox = new THREE.Box3().setFromObject(furniture);
+    const onWall = isWallItem(furniture);
 
     for(const other of furnitureObjects){
         if(other === furniture) continue;
+        // floor items only bump floor items, wall items only wall items
+        // (so a mirror can hang above a nightstand)
+        if(isWallItem(other) !== onWall) continue;
         other.updateWorldMatrix(true, true);
         const otherBox = new THREE.Box3().setFromObject(other);
         const overlapX = 
@@ -194,11 +218,123 @@ export function checkCollision(furniture){
             currentBox.min.z < otherBox.max.z &&
             currentBox.max.z > otherBox.min.z;
 
-        if (overlapX && overlapZ){
+        // wall items can sit above/below each other, so check height too
+        const overlapY = !onWall || (
+            currentBox.min.y < otherBox.max.y &&
+            currentBox.max.y > otherBox.min.y);
+
+        if (overlapX && overlapZ && overlapY){
             return true;
         }
     }
     return false; // no collision
+}
+
+// puts a furniture group flat against a wall.
+// "back" wall faces +z, "left" wall faces +x.
+// along = position sideways along the wall, y = height of its bottom
+export function placeOnWall(furniture, wall, along, y){
+    const bounds = roomBounds();
+    // depth of the item (thin side), measured before any rotation
+    const size = furniture.userData.localBox.getSize(new THREE.Vector3());
+    const depth = size.z * furniture.scale.z;
+
+    if (wall === "back") {
+        furniture.rotation.y = 0;
+        furniture.position.set(along, y, bounds.minZ + depth / 2);
+    } else {
+        furniture.rotation.y = Math.PI / 2;
+        furniture.position.set(bounds.minX + depth / 2, y, along);
+    }
+    furniture.userData.wall = wall;
+    furniture.updateWorldMatrix(true, true);
+}
+
+// keeps a wall item's spot inside the wall edges, floor and top
+function clampOnWall(furniture, wall, along, y){
+    const bounds = roomBounds();
+    const size = furniture.userData.localBox.getSize(new THREE.Vector3());
+    const halfWidth = size.x * furniture.scale.x / 2;
+    const height = size.y * furniture.scale.y;
+
+    // wall edges: back wall runs along x, left wall along z
+    const start = wall === "back" ? bounds.minX : bounds.minZ;
+    const end = wall === "back" ? bounds.maxX : bounds.maxZ;
+    return {
+        along: Math.min(Math.max(along, start + halfWidth), end - halfWidth),
+        y: Math.min(Math.max(y, 0), room.height - height)
+    };
+}
+
+// position of a wall item sideways along its wall
+function alongWall(furniture){
+    return furniture.userData.wall === "back"
+        ? furniture.position.x
+        : furniture.position.z;
+}
+
+// put a wall item back against its wall after the walls moved
+// (room resize). keeps its height and spot along the wall if it can.
+export function reattachToWall(furniture){
+    const wall = furniture.userData.wall;
+    const spot = clampOnWall(
+        furniture, wall, alongWall(furniture), furniture.position.y
+    );
+    placeOnWall(furniture, wall, spot.along, spot.y);
+}
+
+// move a wall item to a spot on a wall (used when dragging).
+// keeps it inside the wall edges; stays put if it would overlap.
+export function tryMoveOnWall(furniture, wall, along, y){
+    if(!furniture) return;
+    ({ along, y } = clampOnWall(furniture, wall, along, y));
+
+    const oldWall = furniture.userData.wall;
+    const oldPosition = furniture.position.clone();
+    const oldRotation = furniture.rotation.y;
+
+    placeOnWall(furniture, wall, along, y);
+
+    if(checkCollision(furniture)){
+        furniture.position.copy(oldPosition);
+        furniture.rotation.y = oldRotation;
+        furniture.userData.wall = oldWall;
+        furniture.updateWorldMatrix(true, true);
+    }
+    if (getSelected() === furniture) {
+        updateSelectionBox();
+    }
+}
+
+// looks for a free spot on the back wall, then the left wall.
+function findWallPos(furniture){
+    const bounds = roomBounds();
+    const size = furniture.userData.localBox.getSize(new THREE.Vector3());
+    const halfWidth = size.x / 2;
+    const step = 0.25;
+
+    // wallHeight in catalog = height of the item's center
+    const centerHeight = furniture.userData.item.wallHeight ?? 2;
+    const y = Math.min(
+        Math.max(0, centerHeight - size.y / 2),
+        room.height - size.y
+    );
+
+    const walls = [
+        ["back", bounds.minX, bounds.maxX],
+        ["left", bounds.minZ, bounds.maxZ]
+    ];
+
+    for (const [wall, start, end] of walls) {
+        for (let along = start + halfWidth;
+            along <= end - halfWidth;
+            along += step
+        ){
+            placeOnWall(furniture, wall, along, y);
+            if (!checkCollision(furniture)) return true;
+        }
+    }
+    return false;
 }
 
 // looks for a free spot to place furniture. if false = no room.
@@ -234,6 +370,8 @@ function findAvailPos(furniture){
 // move to pos and check collision
 export function tryMoveFurniture(furniture, newX, newZ){
     if(!furniture) return;
+    // wall items move with tryMoveOnWall instead
+    if(isWallItem(furniture)) return;
 
     const oldPosition = furniture.position.clone();
 
@@ -256,6 +394,25 @@ export function moveFurniture(direction){
     const furniture = getSelected();
     if(!furniture) return;
     const speed = 0.3;
+
+    // wall items: up/down arrows = higher/lower, left/right = slide
+    // along the wall (as seen from inside the room)
+    if(isWallItem(furniture)){
+        const wall = furniture.userData.wall;
+        let along = alongWall(furniture);
+        let y = furniture.position.y;
+        // facing the back wall, "right" is +x. facing the left wall it's -z
+        const rightStep = wall === "back" ? speed : -speed;
+        switch(direction){
+            case "forward":  y += speed; break;
+            case "backward": y -= speed; break;
+            case "left":     along -= rightStep; break;
+            case "right":    along += rightStep; break;
+        }
+        tryMoveOnWall(furniture, wall, along, y);
+        return;
+    }
+
     let newX = furniture.position.x;
     let newZ = furniture.position.z;
     switch(direction){
@@ -283,6 +440,8 @@ export function moveFurniture(direction){
 export function rotateFurniture(direction){
     const furniture = getSelected();
     if(!furniture) return;
+    // the wall decides which way wall items face
+    if(isWallItem(furniture)) return;
 
     const rotationSpeed = Math.PI / 4;
     // save og pos and rot
@@ -309,9 +468,14 @@ export function rotateFurniture(direction){
 
 // scaling function from 50 to 150.
 export function scaleFurniture(value){
-    const furniture = getSelected(); 
+    const furniture = getSelected();
     if(!furniture) return;
     const scale = value / 100;
+
+    if(isWallItem(furniture)){
+        scaleWallItem(furniture, scale);
+        return;
+    }
     const previousScale = furniture.scale.x;
     const previousPosition = furniture.position.clone();
 
@@ -338,6 +502,41 @@ export function scaleFurniture(value){
     if (checkCollision(furniture)) {
         furniture.scale.setScalar(previousScale);
         furniture.position.copy(previousPosition);
+    }
+    updateSelectionBox();
+}
+
+// wall items grow/shrink around their center and stay on the wall
+function scaleWallItem(furniture, scale){
+    const wall = furniture.userData.wall;
+    const size = furniture.userData.localBox.getSize(new THREE.Vector3());
+    const bounds = roomBounds();
+    const wallLength = wall === "back"
+        ? bounds.maxX - bounds.minX
+        : bounds.maxZ - bounds.minZ;
+
+    // too big for the wall -> don't scale
+    if(size.x * scale > wallLength || size.y * scale > room.height){
+        updateSelectionBox();
+        return;
+    }
+
+    const previousScale = furniture.scale.x;
+    const previousPosition = furniture.position.clone();
+    const along = alongWall(furniture);
+    const centerY = furniture.position.y + size.y * previousScale / 2;
+
+    furniture.scale.setScalar(scale);
+    const spot = clampOnWall(
+        furniture, wall, along, centerY - size.y * scale / 2
+    );
+    placeOnWall(furniture, wall, spot.along, spot.y);
+
+    // dont scale if it now overlaps another wall item
+    if(checkCollision(furniture)){
+        furniture.scale.setScalar(previousScale);
+        furniture.position.copy(previousPosition);
+        furniture.updateWorldMatrix(true, true);
     }
     updateSelectionBox();
 }
