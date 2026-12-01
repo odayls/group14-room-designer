@@ -28,6 +28,7 @@
             </div>
             
             <div class="topbar-actions">
+                <button id="walk-toggle" class="btn btn-ghost" title="Walk around inside the room">Walk</button>
                 <button id="reset-view" class="btn btn-ghost">Reset View</button>
                 <button id="export-png" class="btn btn-primary">Export Image</button>
             </div>            
@@ -37,6 +38,8 @@
             <!--3d stage-->
             <main class="stage">
                 <div id="scene-container"></div>
+                <!-- walk mode controls hint (walk.js) -->
+                <div id="walk-hint" class="walk-hint hidden"></div>
                 
                 <!--toolbar when item selected-->
                 <div id="item-toolbar" class="toolbar hidden">
@@ -137,6 +140,17 @@
                         <option value="none">Solid color</option>
                         <option value="tile">Tile</option>
                         <option value="spotted">Spotted</option>
+                    </select>
+                </div>
+                <h2 class="section-title">Floor</h2>
+                <div class="field">
+                    <label for="floor-select">Flooring</label>
+                    <select id="floor-select">
+                        <option value="lightOak">Light Oak</option>
+                        <option value="parquet">Parquet</option>
+                        <option value="chevron">Chevron Oak</option>
+                        <option value="walnut">Dark Walnut</option>
+                        <option value="marble">Black Marble</option>
                     </select>
                 </div>
             </section>

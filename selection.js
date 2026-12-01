@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { scene, camera, renderer, controls } from './scene.js';
 import { furnitureObjects, tryMoveFurniture, isWallItem, tryMoveOnWall } from './furniture.js';
 import { room, roomBounds } from './room.js';
+import { isWalking } from './walk.js';
 
 let selectedFurniture = null;
 let selectionBox= null; // outline
@@ -207,6 +208,8 @@ function updateMouse(event){
 renderer.domElement.addEventListener("pointerdown", (event)=>{
     if(event.button !==0)
         return;
+    // no selecting/dragging furniture while walking around
+    if(isWalking()) return;
     updateMouse(event);
 
     const intersect = raycaster.intersectObjects(

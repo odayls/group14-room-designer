@@ -1,7 +1,8 @@
 // buttons sliders and key are set to work here
 
 import { scene, camera, renderer, controls, startCameraPosition, startCameraTarget } from './scene.js';
-import { setWallColor, setWallpaper } from './room.js';
+import { setWallColor, setWallpaper, setFloor } from './room.js';
+import { toggleWalk, exitWalk } from './walk.js';
 import {
     moveFurniture,
     rotateFurniture,
@@ -139,7 +140,14 @@ switch(event.key.toLowerCase()){
         setWallpaper(event.target.value, $("wall-color").value);
     });
 
+    $("floor-select").addEventListener("change", (event) => {
+        setFloor(event.target.value);
+    });
+
+    $("walk-toggle").addEventListener("click", toggleWalk);
+
     $("reset-view").addEventListener("click", () =>{
+        exitWalk(); // does nothing if not walking
         camera.position.copy(startCameraPosition);
         controls.target.copy(startCameraTarget);
         controls.update();

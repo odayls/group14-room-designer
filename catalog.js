@@ -13,7 +13,7 @@
 // wallHeight = (wall items only) height of the item's center, default 2
 // thumb =  the img path for the models (thumbnail) (optional auto loads anyways)
 
-export const CATEGORIES = ["All", "Beds", "Seating", "Desks", "Storage", "Tables", "Decor", "Vanity"];
+export const CATEGORIES = ["All", "Beds", "Seating", "Desks", "Storage", "Tables", "Decor", "Electronics", "Vanity"];
  
 export const CATALOG = [
     {
@@ -118,6 +118,17 @@ export const CATALOG = [
         wallHeight: 2.3 // height of its center (about 1.6 m)
     },
     {
+        id: "electronics-flat-tv",
+        name: "Flat Screen TV",
+        category: "Electronics",
+        file: "./models/electronics/flat_tv.glb", // by Alex Safayan (Poly Pizza)
+        width: 1.75,
+        dims: "122 x 72 cm",
+        yOffset: 0,
+        layer: "wall",
+        wallHeight: 1.8 // center about 1.25 m up, good for watching from a sofa
+    },
+    {
         id: "bathroom-sink-mirrors",
         name: "Sink + Mirrors",
         category: "Vanity",
@@ -125,7 +136,7 @@ export const CATALOG = [
         width: 1.5,
         dims: "100 x 50 cm",
         yOffset: 0,
-        rotationY: -18.75, // model file is built turned, this straightens it
+        rotationY: 161.25, // model file is built turned; straightens it + flips it to face the room
         layer: "floor"
     }
 ];

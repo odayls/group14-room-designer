@@ -68,11 +68,23 @@ window.addEventListener('resize', ()=>{
     renderer.setSize(container.clientWidth, container.clientHeight);
 });
 
-// animation loop. main calls this 
+// other files can run code every frame (e.g. walk mode in walk.js)
+// callback gets delta = seconds since last frame
+const frameCallbacks = [];
+export function onFrame(callback){
+    frameCallbacks.push(callback);
+}
+const clock = new THREE.Clock();
+
+// animation loop. main calls this
 export function startRenderLoop() {
     function animate() {
         requestAnimationFrame(animate);
-        controls.update();
+        // cap delta so a lag spike doesn't teleport you
+        const delta = Math.min(clock.getDelta(), 0.1);
+        for (const callback of frameCallbacks) callback(delta);
+        // orbit camera is paused during walk mode
+        if (controls.enabled) controls.update();
         renderer.render(scene, camera);
     }
     animate();
