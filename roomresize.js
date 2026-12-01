@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { room, updateRoomGeometry } from './room.js';
-import { furnitureObjects, wallBoundaries, checkCollision } from './furniture.js';
+import { furnitureObjects, wallBoundaries, checkCollision, refreshSupports } from './furniture.js';
 import { updateSelectionBox } from './selection.js';
 
 // CUSTOM ROOM SIZING
@@ -80,6 +80,8 @@ export function updateRoomDimensions(newWidth, newLength, newHeight){
 
         return;
     }
+    // LIGHTING: furniture may have been pushed by the walls, so re-seat table lamps
+    refreshSupports();
     // rebuild
     updateRoomGeometry();
     updateSelectionBox();

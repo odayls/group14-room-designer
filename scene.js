@@ -15,7 +15,7 @@ export const camera = new THREE.PerspectiveCamera(
 camera.position.set(8, 7, 10);
 
 // renderer
-export const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+export const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setSize(container.clientWidth, container.clientHeight);
@@ -24,10 +24,11 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 container.appendChild(renderer.domElement);
 
 // lights
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+// LIGHTING: exported so lighting.js can change them (day / evening / night)
+export const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
 scene.add(ambientLight);
 
-const sunlight = new THREE.DirectionalLight(0xfff5e6, 2);
+export const sunlight = new THREE.DirectionalLight(0xfff5e6, 2);
 sunlight.position.set(4, 9, 6);
 
 sunlight.castShadow = true;
@@ -68,10 +69,20 @@ window.addEventListener('resize', ()=>{
     renderer.setSize(container.clientWidth, container.clientHeight);
 });
 
+// LIGHTING: other files can register a function that runs every frame
+// (it receives the seconds since the last frame). Used for smooth light transitions.
+const frameCallbacks = [];
+export function onFrame(callback) {
+    frameCallbacks.push(callback);
+}
+const clock = new THREE.Clock();
+
 // animation loop. main calls this 
 export function startRenderLoop() {
     function animate() {
         requestAnimationFrame(animate);
+        const delta = Math.min(clock.getDelta(), 0.1);
+        for (const callback of frameCallbacks) callback(delta);
         controls.update();
         renderer.render(scene, camera);
     }

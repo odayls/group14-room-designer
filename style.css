@@ -573,3 +573,63 @@ button, input, select {
         padding: 10px 12px;
     }
 }
+
+/* ---------- lighting tab ---------- */
+
+/* day / evening / night buttons */
+.segmented {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--lav-50);
+    border: 1.5px solid var(--lav-100);
+    border-radius: 999px;
+}
+
+.seg {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lav-700);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.seg:hover {
+    background: var(--lav-100);
+}
+
+.seg.active {
+    background: var(--lav-600);
+    color: white;
+}
+
+.field input[type="range"] {
+    accent-color: var(--lav-600);
+    cursor: pointer;
+}
+
+.hint {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--lav-600);
+}
+
+.field-row .btn {
+    flex: 1;
+}
+
+#lamp-toggle {
+    background: #fff1c9;
+    color: #6b4b00;
+}
+
+#lamp-toggle.lamp-off {
+    background: var(--lav-100);
+    color: var(--lav-700);
+}
+
