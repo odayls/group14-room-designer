@@ -2,7 +2,7 @@
 // connects to scene
 
 import * as THREE from 'three';
-import { scene } from './scene.js';
+import { scene, sunlight, onFrame } from './scene.js';
 
 // room dimenstion
 export const room = {
@@ -115,19 +115,33 @@ const wallMaterial = new THREE.MeshStandardMaterial({
 });
 
 // the walk mode front/right walls face away from the sun light, so they
-// look darker. they get the same paint/wallpaper plus a soft glow so they
-// match the sunny back/left walls. tweak this if the lighting changes.
-const WALK_WALL_GLOW = 0.3;
-const walkWallMaterial = new THREE.MeshStandardMaterial();
+// look darker. they get the same paint/wallpaper plus a soft glow equal to
+// the sunlight on the wall across from them (front = back, right = left).
+const frontWallMaterial = new THREE.MeshStandardMaterial();
+const rightWallMaterial = new THREE.MeshStandardMaterial();
 
 // copy the current paint/wallpaper onto the walk mode walls
 function syncWalkWallMaterial(){
-    walkWallMaterial.color.copy(wallMaterial.color);
-    walkWallMaterial.map = wallMaterial.map;
-    walkWallMaterial.emissive.copy(wallMaterial.color);
-    walkWallMaterial.emissiveMap = wallMaterial.map;
-    walkWallMaterial.emissiveIntensity = WALK_WALL_GLOW;
-    walkWallMaterial.needsUpdate = true;
+    for (const material of [frontWallMaterial, rightWallMaterial]) {
+        material.color.copy(wallMaterial.color);
+        material.map = wallMaterial.map;
+        material.emissiveMap = wallMaterial.map;
+        material.needsUpdate = true;
+    }
+    updateWalkWallGlow();
+}
+
+// glow follows the sun's color, brightness and direction (day/evening/night)
+function updateWalkWallGlow(){
+    const distance = sunlight.position.length();
+    const glow = (material, towardSun) => {
+        material.emissive.copy(wallMaterial.color).multiply(sunlight.color);
+        // three.js divides light on a surface by PI, so the glow does too
+        material.emissiveIntensity =
+            sunlight.intensity * Math.max(0, towardSun / distance) / Math.PI;
+    };
+    glow(frontWallMaterial, sunlight.position.z); // like the back wall
+    glow(rightWallMaterial, sunlight.position.x); // like the left wall
 }
 syncWalkWallMaterial();
 
@@ -203,14 +217,14 @@ leftWall.receiveShadow = true;
 const frontWall = new THREE.Mesh(
     new THREE.BoxGeometry(room.width, room.height, 0.2),
     // front wall faces into the room toward -z
-    insideOnly(SIDE.NZ, walkWallMaterial)
+    insideOnly(SIDE.NZ, frontWallMaterial)
 );
 frontWall.position.set(0, room.height / 2, room.length / 2);
 
 const rightWall = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, room.height, room.length),
     // right wall faces into the room toward -x
-    insideOnly(SIDE.NX, walkWallMaterial)
+    insideOnly(SIDE.NX, rightWallMaterial)
 );
 rightWall.position.set(room.width / 2, room.height / 2, 0);
 
@@ -225,6 +239,11 @@ export function setWalkWalls(show){
     frontWall.visible = show;
     rightWall.visible = show;
 }
+
+// keep the glow right while the light fades
+onFrame(() => {
+    if (frontWall.visible) updateWalkWallGlow();
+});
 
 
 // CALLS

@@ -204,7 +204,8 @@ function updateWalkUI(){
     button.classList.toggle("btn-primary", walking);
     button.classList.toggle("btn-ghost", !walking);
     hint.classList.toggle("hidden", !walking);
-    hint.textContent = look.isLocked
+    // ask the browser, look.isLocked is still old when "lock" fires
+    hint.textContent = document.pointerLockElement === renderer.domElement
         ? "WASD / arrows to walk · Shift to go faster · Esc to exit"
         : "Click the room to look around · Esc to exit";
     renderer.domElement.classList.toggle("walking", walking);

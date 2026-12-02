@@ -286,6 +286,9 @@ renderer.domElement.addEventListener("pointermove", (event) =>{
 
 // stop dragging
 function stopDragging(){
+    // only when a drag was really happening. otherwise clicking in walk
+    // mode would turn the orbit camera back on and fight with walking
+    if(!isDragging) return;
     isDragging = false;
     controls.enabled = true;
 }
