@@ -10,7 +10,8 @@ import {
     deleteFurniture
 } from './furniture.js';
 import { getSelected, deselectFurniture, updateSelectionBox } from './selection.js';
-import { updateRoomDimensions } from './roomResize.js';
+import { updateRoomDimensions } from './roomresize.js';
+import { saveRoom, loadRoom } from './saveLoad.js';
 
 // helper to look up a button
 const $ = (id) => document.getElementById(id);
@@ -152,6 +153,10 @@ switch(event.key.toLowerCase()){
         controls.target.copy(startCameraTarget);
         controls.update();
     });
+
+    // save and load room
+    $("save-room").addEventListener("click", saveRoom);
+    $("load-room").addEventListener("click", loadRoom);
 
     $("export-png").addEventListener("click", () =>{
         renderer.render(scene, camera);

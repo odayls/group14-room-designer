@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildProceduralModel } from './lamps.js';
 
 const WIDTH = 320;
 const HEIGHT = 240;
@@ -61,15 +62,20 @@ function disposeModel(model){
     });
 }
 
+// LIGHTING: gives back the model for a catalog item (from a file, or built in code for lamps)
+function loadModel(item){
+    if (item.procedural) {
+        return Promise.resolve(buildProceduralModel(item, { withLight: false }).model);
+    }
+    return new Promise((resolve, reject) => {
+        loader.load(item.file, (gltf) => resolve(gltf.scene), undefined, reject);
+    });
+}
+
 function renderThumbnail(item){
     setup();
 
-    return new Promise((resolve, reject) =>{
-        loader.load(
-            item.file,
-            (gltf) => {
-                const model = gltf.scene;
-
+    return loadModel(item).then((model) => {
                 // center model at origin
                 const box = new THREE.Box3().setFromObject(model);
                 const size = box.getSize(new THREE.Vector3());
@@ -96,10 +102,7 @@ function renderThumbnail(item){
 
                 scene.remove(model);
                 disposeModel(model);
-                resolve(url);
-            },
-            undefined, reject
-        );
+                return url;
     });
 }
 

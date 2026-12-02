@@ -10,10 +10,12 @@
 // rotationY = (optional) degrees to turn a model that comes in crooked
 // layer = "floor" for normal furniture, "wall" to hang it on a wall
 //         (future: rug, surface)
+// procedural = (lamps) name of a model built in code in lamps.js instead of a .glb file
+//              layer "surface" = sits on top of tables/desks (see furniture.js)
 // wallHeight = (wall items only) height of the item's center, default 2
 // thumb =  the img path for the models (thumbnail) (optional auto loads anyways)
 
-export const CATEGORIES = ["All", "Beds", "Seating", "Desks", "Storage", "Tables", "Decor", "Electronics", "Vanity"];
+export const CATEGORIES = ["All", "Beds", "Seating", "Desks", "Storage", "Tables", "Decor", "Electronics", "Vanity", "Lighting"];
  
 export const CATALOG = [
     {
@@ -138,5 +140,35 @@ export const CATALOG = [
         yOffset: 0,
         rotationY: 161.25, // model file is built turned; straightens it + flips it to face the room
         layer: "floor"
+    },
+    {
+        id: "lamp-floor",
+        name: "Floor Lamp",
+        category: "Lighting",
+        procedural: "floor-lamp",
+        width: 0.5,
+        dims: "50 x 50 cm",
+        yOffset: 0,
+        layer: "floor"
+    },
+    {
+        id: "lamp-table",
+        name: "Table Lamp",
+        category: "Lighting",
+        procedural: "table-lamp",
+        width: 0.32,
+        dims: "32 x 32 cm",
+        yOffset: 0,
+        layer: "surface"
+    },
+    {
+        id: "lamp-globe",
+        name: "Globe Lamp",
+        category: "Lighting",
+        procedural: "globe-lamp",
+        width: 0.26,
+        dims: "26 x 26 cm",
+        yOffset: 0,
+        layer: "surface"
     }
 ];

@@ -24,10 +24,10 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 container.appendChild(renderer.domElement);
 
 // lights
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+export const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
 scene.add(ambientLight);
 
-const sunlight = new THREE.DirectionalLight(0xfff5e6, 2);
+export const sunlight = new THREE.DirectionalLight(0xfff5e6, 2);
 sunlight.position.set(4, 9, 6);
 
 sunlight.castShadow = true;
@@ -51,6 +51,14 @@ sunlight.shadow.normalBias = 0.02;
 
 scene.add(sunlight);
 
+// LIGHTING: other files can register a function that runs every frame
+// (it receives the seconds since the last frame). Used for smooth light transitions.
+const frameCallbacks = [];
+export function onFrame(callback) {
+    frameCallbacks.push(callback);
+}
+const clock = new THREE.Clock();
+
 // camera controls
 export const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1, 0);
@@ -68,19 +76,10 @@ window.addEventListener('resize', ()=>{
     renderer.setSize(container.clientWidth, container.clientHeight);
 });
 
-// other files can run code every frame (e.g. walk mode in walk.js)
-// callback gets delta = seconds since last frame
-const frameCallbacks = [];
-export function onFrame(callback){
-    frameCallbacks.push(callback);
-}
-const clock = new THREE.Clock();
-
-// animation loop. main calls this
+// animation loop. main calls this 
 export function startRenderLoop() {
     function animate() {
         requestAnimationFrame(animate);
-        // cap delta so a lag spike doesn't teleport you
         const delta = Math.min(clock.getDelta(), 0.1);
         for (const callback of frameCallbacks) callback(delta);
         // orbit camera is paused during walk mode

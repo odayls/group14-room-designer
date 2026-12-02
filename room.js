@@ -76,8 +76,10 @@ function updateFloorTexture(){
 updateFloorTexture();
 
 // switch floor (name = key in floorFiles)
+let currentFloor = DEFAULT_FLOOR;
 export function setFloor(name){
     if (!floorFiles[name]) return;
+    currentFloor = name;
     floorMaterial.map = getFloorTexture(name);
     updateFloorTexture();
     floorMaterial.needsUpdate = true;
@@ -251,7 +253,11 @@ export function updateRoomGeometry(){
 }
 
 // set solid paint
+let currentWallpaper = "none";
+let currentPaint = "#f2eee8";
 export function setWallColor(hex){
+    currentWallpaper = "none";
+    currentPaint = hex;
     wallMaterial.map = null;
     wallMaterial.color.set(hex);
     wallMaterial.needsUpdate = true;
@@ -260,6 +266,8 @@ export function setWallColor(hex){
 
 // choose wallpaper if none use hex
 export function setWallpaper(choice, paintHex){
+    currentPaint = paintHex;
+    currentWallpaper = wallpaperFiles[choice] ? choice : "none";
     if (choice === "none") {
         wallMaterial.map = null;
         wallMaterial.color.set(paintHex);
@@ -270,4 +278,36 @@ export function setWallpaper(choice, paintHex){
     }
     wallMaterial.needsUpdate = true;
     syncWalkWallMaterial();
+}
+
+// ---------- save / load ----------
+
+// current room settings for saving
+export function getRoomSettings(){
+    return {
+        width: room.width,
+        length: room.length,
+        height: room.height,
+        floorTexture: currentFloor,
+        wallpaper: currentWallpaper,
+        wallColor: currentPaint
+    };
+}
+
+// floor names used by older saves
+const LEGACY_FLOORS = { wood: "parquet", floor2: "marble", floor3: "walnut", floor4: "chevron" };
+
+// put a saved floor name into a form setFloor() understands
+export function normalizeFloorName(name){
+    return floorFiles[name] ? name : (LEGACY_FLOORS[name] || DEFAULT_FLOOR);
+}
+
+// restore the room's floor + wall look
+export function restoreRoomAppearance(settings){
+    setFloor(normalizeFloorName(settings.floorTexture));
+    if (settings.wallpaper === "none" || !wallpaperFiles[settings.wallpaper]) {
+        setWallColor(settings.wallColor);
+    } else {
+        setWallpaper(settings.wallpaper, settings.wallColor);
+    }
 }

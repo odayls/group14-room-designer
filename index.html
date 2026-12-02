@@ -31,6 +31,8 @@
                 <button id="walk-toggle" class="btn btn-ghost" title="Walk around inside the room">Walk</button>
                 <button id="reset-view" class="btn btn-ghost">Reset View</button>
                 <button id="export-png" class="btn btn-primary">Export Image</button>
+                <button id="save-room" class="btn btn-ghost">Save Room</button>
+                <button id="load-room" class="btn btn-primary">Load Room</button>
             </div>            
         </header>
 
@@ -100,6 +102,7 @@
                 <nav class="tabs">
                     <button class="tab active" data-tab="furniture">Furniture</button>
                     <button class="tab" data-tab="room">Room</button>
+                    <button class="tab" data-tab="lighting">Lighting</button>
                 </nav>
                 <section id="tab-furniture" class="tab-panel">
                     <div class="search-wrap">
@@ -152,6 +155,46 @@
                         <option value="walnut">Dark Walnut</option>
                         <option value="marble">Black Marble</option>
                     </select>
+                </div>
+            </section>
+
+            <!--lighting settings-->
+            <section id="tab-lighting" class="tab-panel hidden">
+                <h2 class="section-title">Time of day</h2>
+                <div id="time-of-day" class="segmented">
+                    <button class="seg active" data-mode="day">Day</button>
+                    <button class="seg" data-mode="evening">Evening</button>
+                    <button class="seg" data-mode="night">Night</button>
+                </div>
+
+                <h2 class="section-title">Room brightness</h2>
+                <div class="field">
+                    <label for="brightness-slider">Brightness <span id="brightness-value">100%</span></label>
+                    <input type="range" id="brightness-slider" min="30" max="150" step="5" value="100">
+                </div>
+
+                <h2 class="section-title">Lamps</h2>
+                <p id="lamp-count" class="hint"></p>
+                <div class="field-row">
+                    <button id="all-lamps-on" class="btn btn-ghost">All on</button>
+                    <button id="all-lamps-off" class="btn btn-ghost">All off</button>
+                </div>
+
+                <h2 class="section-title">Selected lamp</h2>
+                <p id="lamp-hint" class="hint">Click a lamp in the room to change its light.</p>
+                <div id="lamp-controls" class="hidden">
+                    <div class="field">
+                        <label>Power</label>
+                        <button id="lamp-toggle" class="btn btn-ghost">On</button>
+                    </div>
+                    <div class="field">
+                        <label for="lamp-color">Color</label>
+                        <input type="color" id="lamp-color" value="#ffd9a0">
+                    </div>
+                    <div class="field">
+                        <label for="lamp-intensity">Brightness</label>
+                        <input type="range" id="lamp-intensity" min="0" max="30" step="1" value="10">
+                    </div>
                 </div>
             </section>
         </aside>
