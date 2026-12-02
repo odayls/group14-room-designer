@@ -2,7 +2,9 @@
 // for outline and toolbar
 import * as THREE from 'three';
 import { scene, camera, renderer, controls } from './scene.js';
-import { furnitureObjects, tryMoveFurniture } from './furniture.js';
+import { furnitureObjects, tryMoveFurniture, isWallItem, tryMoveOnWall } from './furniture.js';
+import { room, roomBounds } from './room.js';
+import { isWalking } from './walk.js';
 
 let selectedFurniture = null;
 let selectionBox= null; // outline
@@ -17,6 +19,47 @@ const dragPlane = new THREE.Plane(
 );
 const dragPoint = new THREE.Vector3();
 const dragOffset = new THREE.Vector3();
+
+// wall items: where you grabbed it relative to its position
+const wallDragOffset = { along: 0, y: 0 };
+
+// finds the spot on a wall under the mouse (inside face of the
+// back or left wall). returns { wall, along, y } or null.
+function wallUnderMouse(){
+    const bounds = roomBounds();
+    const point = new THREE.Vector3();
+    const hits = [];
+
+    // back wall: the plane z = minZ
+    const backPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -bounds.minZ);
+    if (raycaster.ray.intersectPlane(backPlane, point) &&
+        point.x >= bounds.minX && point.x <= bounds.maxX &&
+        point.y >= 0 && point.y <= room.height) {
+        hits.push({ wall: "back", along: point.x, y: point.y,
+            distance: point.distanceTo(raycaster.ray.origin) });
+    }
+
+    // left wall: the plane x = minX
+    const leftPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), -bounds.minX);
+    if (raycaster.ray.intersectPlane(leftPlane, point) &&
+        point.z >= bounds.minZ && point.z <= bounds.maxZ &&
+        point.y >= 0 && point.y <= room.height) {
+        hits.push({ wall: "left", along: point.z, y: point.y,
+            distance: point.distanceTo(raycaster.ray.origin) });
+    }
+
+    if (hits.length === 0) return null;
+    // the closer wall is the one you're pointing at
+    hits.sort((a, b) => a.distance - b.distance);
+    return hits[0];
+}
+
+// start dragging + stop the camera from orbiting
+function startDragging(event){
+    isDragging = true;
+    controls.enabled = false;
+    renderer.domElement.setPointerCapture(event.pointerId);
+}
 
 export function getSelected(){
     return selectedFurniture;
@@ -126,6 +169,16 @@ const currentSize = Math.round(furniture.scale.x * 100);
 document.getElementById("scale-slider").value = currentSize;
 document.getElementById("scale-value").textContent =
     currentSize + "%";
+
+    // wall items always face the room, so rotating is switched off
+    const onWall = isWallItem(furniture);
+    for (const id of ["rotate-left", "rotate-right"]) {
+        const button = document.getElementById(id);
+        button.disabled = onWall;
+        button.title = onWall
+            ? "Wall items face the room"
+            : (id === "rotate-left" ? "Rotate Left (E)" : "Rotate Right (R)");
+    }
 }
 
 // deselect function
@@ -155,6 +208,8 @@ function updateMouse(event){
 renderer.domElement.addEventListener("pointerdown", (event)=>{
     if(event.button !==0)
         return;
+    // no selecting/dragging furniture while walking around
+    if(isWalking()) return;
     updateMouse(event);
 
     const intersect = raycaster.intersectObjects(
@@ -177,20 +232,48 @@ renderer.domElement.addEventListener("pointerdown", (event)=>{
     if(!furnitureObjects.includes(clickedObject)) return;
     selectFurniture(clickedObject);
 
+    // wall items drag along the wall surface
+    if(isWallItem(selectedFurniture)){
+        const hit = wallUnderMouse();
+        if(!hit) return;
+        const furniture = selectedFurniture;
+        const along = furniture.userData.wall === "back"
+            ? furniture.position.x : furniture.position.z;
+        wallDragOffset.along =
+            hit.wall === furniture.userData.wall ? along - hit.along : 0;
+        wallDragOffset.y = furniture.position.y - hit.y;
+        startDragging(event);
+        return;
+    }
+
     if(!raycaster.ray.intersectPlane(dragPlane, dragPoint)){
         return;
     }
 
     dragOffset.copy(selectedFurniture.position).sub(dragPoint);
-    isDragging= true;
-    controls.enabled = false;
-    renderer.domElement.setPointerCapture(event.pointerId);
+    startDragging(event);
 });
 
 // dragging
 renderer.domElement.addEventListener("pointermove", (event) =>{
     if(!isDragging || !selectedFurniture) return;
     updateMouse(event);
+
+    if(isWallItem(selectedFurniture)){
+        const hit = wallUnderMouse();
+        if(!hit) return;
+        // jumped to the other wall -> center it under the mouse
+        if(hit.wall !== selectedFurniture.userData.wall){
+            wallDragOffset.along = 0;
+        }
+        tryMoveOnWall(
+            selectedFurniture,
+            hit.wall,
+            hit.along + wallDragOffset.along,
+            hit.y + wallDragOffset.y
+        );
+        return;
+    }
 
     if(raycaster.ray.intersectPlane(dragPlane, dragPoint)){
         tryMoveFurniture(
@@ -203,6 +286,9 @@ renderer.domElement.addEventListener("pointermove", (event) =>{
 
 // stop dragging
 function stopDragging(){
+    // only when a drag was really happening. otherwise clicking in walk
+    // mode would turn the orbit camera back on and fight with walking
+    if(!isDragging) return;
     isDragging = false;
     controls.enabled = true;
 }

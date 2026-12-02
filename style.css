@@ -187,6 +187,29 @@ button, input, select {
     cursor: grabbing;
 }
  
+/* ---------- walk mode ---------- */
+
+#scene-container canvas.walking,
+#scene-container canvas.walking:active {
+    cursor: crosshair;
+}
+
+.walk-hint {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(46, 33, 72, .78);
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: var(--shadow-sm);
+}
+
 /* ----------toolbar ---------- */
  
 .toolbar {
@@ -370,6 +393,13 @@ button, input, select {
 .tb-actions {
     flex-wrap: nowrap;
     align-items: center;
+}
+
+/* e.g. rotate buttons for wall items */
+.tb-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .tb-btn:focus-visible {
@@ -679,4 +709,63 @@ button, input, select {
     font-size: 10px;
     font-weight: 600;
     color: var(--lav-900);
+}
+
+/* ---------- lighting tab ---------- */
+
+/* day / evening / night buttons */
+.segmented {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--lav-50);
+    border: 1.5px solid var(--lav-100);
+    border-radius: 999px;
+}
+
+.seg {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lav-700);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.seg:hover {
+    background: var(--lav-100);
+}
+
+.seg.active {
+    background: var(--lav-600);
+    color: white;
+}
+
+.field input[type="range"] {
+    accent-color: var(--lav-600);
+    cursor: pointer;
+}
+
+.hint {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--lav-600);
+}
+
+.field-row .btn {
+    flex: 1;
+}
+
+#lamp-toggle {
+    background: #fff1c9;
+    color: #6b4b00;
+}
+
+#lamp-toggle.lamp-off {
+    background: var(--lav-100);
+    color: var(--lav-700);
 }
